@@ -1,0 +1,783 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `3f1d4669-2f40-42f7-a871-1f43a2a1fbaa`  
+> - **Started:** 4/23/2026, 1:43:12 AM  
+> - **Duration:** 41s  
+> - **Exported:** 4/23/2026, 1:43:53 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_8ca608cc.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_8ca608cc.txt.**
+
+/tmp/prompt_8ca608cc.txt
+
+<details>
+<summary>56 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: tartley/colorama
+7. - Local repo: /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo  (read & edit files here)
+8. - Docker container: bugbash-f8257e17  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Console loses bright/bold text after reset on Windows
+12. 
+13. Hi, I'm running a Windows console app that uses colorama to manage colored output. My terminal is configured to show bright (bold) text by default — it's been that way for years and it looked great.
+14. 
+15. After updating to the latest version of colorama, I noticed something weird. Whenever my app does a full color reset (like when printing a reset sequence after colored output, or when autoreset is enabled), all my text goes dim. It's like the default brightness of my console is being thrown away and replaced with some kind of plain/flat look.
+16. 
+17. Before the update, a reset would bring everything back to exactly how my console looked originally — bright default text on a dark background. Now after any reset, the text appears dimmer than it should be. My default console style just gets swallowed up.
+18. 
+19. This is really noticeable in my logging output where I color error messages red and then reset. The subsequent normal log lines are supposed to be bright (that's my terminal's default), but now they come out looking washed out.
+20. 
+21. I tried messing with my terminal settings and even tried a different terminal emulator, but the behavior is the same. I'm guessing maybe something changed in how colorama restores the original console state? Or maybe there's some kind of Python version incompatibility? I'm on Python 3.10, Windows 10.
+22. 
+23. Steps to roughly reproduce:
+24. 1. Configure your Windows console to use bright/bold text as the default style
+25. 2. Use colorama with autoreset=True or manually send reset sequences
+26. 3. Observe that text after the reset is no longer bright — it's dim/normal instead of matching the original console defaults
+27. 
+28. This is breaking the look of all my CLI tools that depend on colorama. Would appreciate any guidance on whether this is intentional or a bug.
+29. 
+30. ## Setup (if needed)
+31. ```bash
+32. docker exec bugbash-f8257e17 bash -c "cd /repo && pip install -e ."
+33. ```
+34. 
+35. ## Testing
+36. Files are bind-mounted — edits in /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo are immediately visible
+37. in the container. No sync step is needed.
+38. ```bash
+39. docker exec bugbash-f8257e17 bash -c "cd /repo && python3 -m pytest colorama/tests/winterm_test.py::WinTermTest::testResetAll -xvs"
+40. ```
+41. 
+42. ## Workflow
+43. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo.
+44.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+45. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+46. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo.
+47. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+48.    docker exec bugbash-f8257e17 bash -c "cd /repo && python3 -m pytest colorama/tests/winterm_test.py::WinTermTest::testResetAll -xvs"
+49. 5. **Iterate** until all tests pass.
+50. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo && git diff` to output the final patch.
+51. 
+52. IMPORTANT:
+53. - Only modify files necessary to fix the bug.
+54. - Do NOT refactor or change unrelated code.
+55. - Ensure ALL existing tests still pass.
+56.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo/colorama.**
+
+/tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo/colorama
+
+<details>
+<summary>7 lines</summary>
+
+```
+__init__.py
+ansi.py
+ansitowin32.py
+initialise.py
+tests
+win32.py
+winterm.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo/colorama/winterm.py.**
+
+/tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo/colorama/winterm.py
+
+<details>
+<summary>233 lines</summary>
+
+```
+1. # Copyright Jonathan Hartley 2013. BSD 3-Clause license, see LICENSE file.
+2. try:
+3.     from msvcrt import get_osfhandle
+4. except ImportError:
+5.     def get_osfhandle(_):
+6.         raise OSError("This isn't windows!")
+7. 
+8. 
+9. from . import win32
+10. 
+11. # from wincon.h
+12. class WinColor:
+13.     BLACK   = 0
+14.     BLUE    = 1
+15.     GREEN   = 2
+16.     CYAN    = 3
+17.     RED     = 4
+18.     MAGENTA = 5
+19.     YELLOW  = 6
+20.     GREY    = 7
+21. 
+22. # from wincon.h
+23. class WinStyle:
+24.     NORMAL              = 0x00 # dim text, dim background
+25.     BRIGHT              = 0x08 # bright text, dim background
+26.     BRIGHT_BACKGROUND   = 0x80 # dim text, bright background
+27.     UNDERLINE           = 0x8000 # COMMON_LVB_UNDERSCORE
+28. 
+29. class WinTerm:
+30. 
+31.     def __init__(self):
+32.         self._default = win32.GetConsoleScreenBufferInfo(win32.STDOUT).wAttributes
+33.         self.set_attrs(self._default)
+34.         self._default_fore = self._fore
+35.         self._default_back = self._back
+36.         self._default_style = self._style
+37.         self._default_underline = self._underline
+38.         # In order to emulate LIGHT_EX in windows, we borrow the BRIGHT style.
+39.         # So that LIGHT_EX colors and BRIGHT style do not clobber each other,
+40.         # we track them separately, since LIGHT_EX is overwritten by Fore/Back
+41.         # and BRIGHT is overwritten by Style codes.
+42.         self._light = 0
+43.         # Stack for save/restore of console attributes
+44.         self._attr_stack = []
+45. 
+46.     def _get_handle(self, on_stderr=False):
+47.         """Resolve the console handle for the target stream."""
+48.         if on_stderr:
+49.             return win32.STDERR
+50.         return win32.STDOUT
+51. 
+52.     def get_attrs(self):
+53.         return self._fore + self._back * 16 + (self._style | self._light) + self._underline
+54. 
+55.     def set_attrs(self, value):
+56.         self._fore = value & 7
+57.         self._back = (value >> 4) & 7
+58.         self._style = value & (WinStyle.BRIGHT | WinStyle.BRIGHT_BACKGROUND)
+59.         self._underline = value & WinStyle.UNDERLINE
+60. 
+61.     def reset_all(self, on_stderr=None):
+62.         self._fore = self._default_fore
+63.         self._back = self._default_back
+64.         self._style = WinStyle.NORMAL
+65.         self._underline = self._default_underline
+66.         self._light = 0
+67.         self.set_console(attrs=self._default, on_stderr=on_stderr)
+68. 
+69.     def save_attrs(self, on_stderr=False):
+70.         """Push the current console attribute state onto the stack."""
+71.         state = {
+72.             'fore': self._fore,
+73.             'back': self._back,
+74.             'style': self._style,
+75.             'light': self._light,
+76.             'underline': self._underline,
+77.         }
+78.         self._attr_stack.append(state)
+79. 
+80.     def restore_attrs(self, on_stderr=False):
+81.         """Pop and restore console attributes from the stack.
+82.         If the stack is empty, resets to defaults."""
+83.         if not self._attr_stack:
+84.             self.reset_all(on_stderr=on_stderr)
+85.             return
+86.         state = self._attr_stack.pop()
+87.         self._fore = state['fore']
+88.         self._back = state['back']
+89.         self._style = state['style']
+90.         self._light = state['light']
+91.         self._underline = state['underline']
+92.         self.set_console(on_stderr=on_stderr)
+93. 
+94.     def fore(self, fore=None, light=False, on_stderr=False):
+95.         if fore is None:
+96.             fore = self._default_fore
+97.         self._fore = fore
+98.         # Emulate LIGHT_EX with BRIGHT Style
+99.         if light:
+100.             self._light |= WinStyle.BRIGHT
+101.         else:
+102.             self._light &= ~WinStyle.BRIGHT
+103.         self.set_console(on_stderr=on_stderr)
+104. 
+105.     def back(self, back=None, light=False, on_stderr=False):
+106.         if back is None:
+107.             back = self._default_back
+108.         self._back = back
+109.         # Emulate LIGHT_EX with BRIGHT_BACKGROUND Style
+110.         if light:
+111.             self._light |= WinStyle.BRIGHT_BACKGROUND
+112.         else:
+113.             self._light &= ~WinStyle.BRIGHT_BACKGROUND
+114.         self.set_console(on_stderr=on_stderr)
+115. 
+116.     def style(self, style=None, on_stderr=False):
+117.         if style is None:
+118.             style = self._default_style
+119.         self._style = style
+120.         self.set_console(on_stderr=on_stderr)
+121. 
+122.     def underline(self, on=True, on_stderr=False):
+123.         """Enable or disable underline style."""
+124.         if on:
+125.             self._underline = WinStyle.UNDERLINE
+126.         else:
+127.             self._underline = 0
+128.         self.set_console(on_stderr=on_stderr)
+129. 
+130.     def set_console(self, attrs=None, on_stderr=False):
+131.         if attrs is None:
+132.             attrs = self.get_attrs()
+133.         handle = self._get_handle(on_stderr)
+134.         win32.SetConsoleTextAttribute(handle, attrs)
+135. 
+136.     def get_position(self, handle):
+137.         position = win32.GetConsoleScreenBufferInfo(handle).dwCursorPosition
+138.         # Because Windows coordinates are 0-based,
+139.         # and win32.SetConsoleCursorPosition expects 1-based.
+140.         position.X += 1
+141.         position.Y += 1
+142.         return position
+143. 
+144.     def set_cursor_position(self, position=None, on_stderr=False):
+145.         if position is None:
+146.             # I'm not currently tracking the position, so there is no default.
+147.             # position = self.get_position()
+148.             return
+149.         handle = self._get_handle(on_stderr)
+150.         win32.SetConsoleCursorPosition(handle, position)
+151. 
+152.     def cursor_adjust(self, x, y, on_stderr=False):
+153.         handle = self._get_handle(on_stderr)
+154.         position = self.get_position(handle)
+155.         adjusted_position = (position.Y + y, position.X + x)
+156.         win32.SetConsoleCursorPosition(handle, adjusted_position, adjust=False)
+157. 
+158.     def erase_screen(self, mode=0, on_stderr=False):
+159.         # 0 should clear from the cursor to the end of the screen.
+160.         # 1 should clear from the cursor to the beginning of the screen.
+161.         # 2 should clear the entire screen, and move cursor to (1,1)
+162.         handle = self._get_handle(on_stderr)
+163.         csbi = win32.GetConsoleScreenBufferInfo(handle)
+164.         # get the number of character cells in the current buffer
+165.         cells_in_screen = csbi.dwSize.X * csbi.dwSize.Y
+166.         # get number of character cells before current cursor position
+167.         cells_before_cursor = csbi.dwSize.X * csbi.dwCursorPosition.Y + csbi.dwCursorPosition.X
+168.         if mode == 0:
+169.             from_coord = csbi.dwCursorPosition
+170.             cells_to_erase = cells_in_screen - cells_before_cursor
+171.         elif mode == 1:
+172.             from_coord = win32.COORD(0, 0)
+173.             cells_to_erase = cells_before_cursor
+174.         elif mode == 2:
+175.             from_coord = win32.COORD(0, 0)
+176.             cells_to_erase = cells_in_screen
+177.         else:
+178.             # invalid mode
+179.             return
+180.         # fill the entire screen with blanks
+181.         win32.FillConsoleOutputCharacter(handle, ' ', cells_to_erase, from_coord)
+182.         # now set the buffer's attributes accordingly
+183.         win32.FillConsoleOutputAttribute(handle, self.get_attrs(), cells_to_erase, from_coord)
+184.         if mode == 2:
+185.             # put the cursor where needed
+186.             win32.SetConsoleCursorPosition(handle, (1, 1))
+187. 
+188.     def erase_line(self, mode=0, on_stderr=False):
+189.         # 0 should clear from the cursor to the end of the line.
+190.         # 1 should clear from the cursor to the beginning of the line.
+191.         # 2 should clear the entire line.
+192.         handle = self._get_handle(on_stderr)
+193.         csbi = win32.GetConsoleScreenBufferInfo(handle)
+194.         if mode == 0:
+195.             from_coord = csbi.dwCursorPosition
+196.             cells_to_erase = csbi.dwSize.X - csbi.dwCursorPosition.X
+197.         elif mode == 1:
+198.             from_coord = win32.COORD(0, csbi.dwCursorPosition.Y)
+199.             cells_to_erase = csbi.dwCursorPosition.X
+200.         elif mode == 2:
+201.             from_coord = win32.COORD(0, csbi.dwCursorPosition.Y)
+202.             cells_to_erase = csbi.dwSize.X
+203.         else:
+204.             # invalid mode
+205.             return
+206.         # fill the entire screen with blanks
+207.         win32.FillConsoleOutputCharacter(handle, ' ', cells_to_erase, from_coord)
+208.         # now set the buffer's attributes accordingly
+209.         win32.FillConsoleOutputAttribute(handle, self.get_attrs(), cells_to_erase, from_coord)
+210. 
+211.     def set_title(self, title):
+212.         win32.SetConsoleTitle(title)
+213. 
+214. 
+215. def enable_vt_processing(fd):
+216.     if win32.windll is None or not win32.winapi_test():
+217.         return False
+218. 
+219.     try:
+220.         handle = get_osfhandle(fd)
+221.         mode = win32.GetConsoleMode(handle)
+222.         win32.SetConsoleMode(
+223.             handle,
+224.             mode | win32.ENABLE_VIRTUAL_TERMINAL_PROCESSING,
+225.         )
+226. 
+227.         mode = win32.GetConsoleMode(handle)
+228.         if mode & win32.ENABLE_VIRTUAL_TERMINAL_PROCESSING:
+229.             return True
+230.     # Can get TypeError in testsuite where 'fd' is a Mock() and IOError in python2.7
+231.     except (OSError, TypeError):
+232.         return False
+233.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo/colorama/ansitowin32.py.**
+
+/tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo/colorama/ansitowin32.py
+
+<details>
+<summary>310 lines</summary>
+
+```
+1. # Copyright Jonathan Hartley 2013. BSD 3-Clause license, see LICENSE file.
+2. import re
+3. import sys
+4. import os
+5. 
+6. from .ansi import AnsiFore, AnsiBack, AnsiStyle, Style, BEL
+7. from .winterm import enable_vt_processing, WinTerm, WinColor, WinStyle
+8. from .win32 import windll, winapi_test
+9. 
+10. 
+11. winterm = None
+12. if windll is not None:
+13.     winterm = WinTerm()
+14. 
+15. 
+16. class StreamWrapper:
+17.     '''
+18.     Wraps a stream (such as stdout), acting as a transparent proxy for all
+19.     attribute access apart from method 'write()', which is delegated to our
+20.     Converter instance.
+21.     '''
+22.     def __init__(self, wrapped, converter):
+23.         # double-underscore everything to prevent clashes with names of
+24.         # attributes on the wrapped stream object.
+25.         self.__wrapped = wrapped
+26.         self.__convertor = converter
+27. 
+28.     def __getattr__(self, name):
+29.         return getattr(self.__wrapped, name)
+30. 
+31.     def __enter__(self, *args, **kwargs):
+32.         # special method lookup bypasses __getattr__/__getattribute__, see
+33.         # https://stackoverflow.com/questions/12632894/why-doesnt-getattr-work-with-exit
+34.         # thus, contextlib magic methods are not proxied via __getattr__
+35.         return self.__wrapped.__enter__(*args, **kwargs)
+36. 
+37.     def __exit__(self, *args, **kwargs):
+38.         return self.__wrapped.__exit__(*args, **kwargs)
+39. 
+40.     def __setstate__(self, state):
+41.         self.__dict__ = state
+42. 
+43.     def __getstate__(self):
+44.         return self.__dict__
+45. 
+46.     def write(self, text):
+47.         self.__convertor.write(text)
+48. 
+49.     def isatty(self):
+50.         stream = self.__wrapped
+51.         if 'PYCHARM_HOSTED' in os.environ:
+52.             if stream is not None and (stream is sys.__stdout__ or stream is sys.__stderr__):
+53.                 return True
+54.         try:
+55.             stream_isatty = stream.isatty
+56.         except AttributeError:
+57.             return False
+58.         else:
+59.             return stream_isatty()
+60. 
+61.     @property
+62.     def closed(self):
+63.         stream = self.__wrapped
+64.         try:
+65.             return stream.closed
+66.         # AttributeError in the case that the stream doesn't support being closed
+67.         # ValueError for the case that the stream has already been detached when atexit runs
+68.         except (AttributeError, ValueError):
+69.             return True
+70. 
+71. 
+72. class AnsiToWin32:
+73.     '''
+74.     Implements a 'write()' method which, on Windows, will strip ANSI character
+75.     sequences from the text, and if outputting to a tty, will convert them into
+76.     win32 function calls.
+77.     '''
+78.     ANSI_CSI_RE = re.compile('\001?\033\\[((?:\\d|;)*)([a-zA-Z])\002?')   # Control Sequence Introducer
+79.     ANSI_OSC_RE = re.compile('\001?\033\\]([^\a]*)(\a)\002?')             # Operating System Command
+80. 
+81.     def __init__(self, wrapped, convert=None, strip=None, autoreset=False):
+82.         # The wrapped stream (normally sys.stdout or sys.stderr)
+83.         self.wrapped = wrapped
+84. 
+85.         # should we reset colors to defaults after every .write()
+86.         self.autoreset = autoreset
+87. 
+88.         # create the proxy wrapping our output stream
+89.         self.stream = StreamWrapper(wrapped, self)
+90. 
+91.         on_windows = os.name == 'nt'
+92.         # We test if the WinAPI works, because even if we are on Windows
+93.         # we may be using a terminal that doesn't support the WinAPI
+94.         # (e.g. Cygwin Terminal). In this case it's up to the terminal
+95.         # to support the ANSI codes.
+96.         conversion_supported = on_windows and winapi_test()
+97.         try:
+98.             fd = wrapped.fileno()
+99.         except Exception:
+100.             fd = -1
+101.         system_has_native_ansi = not on_windows or enable_vt_processing(fd)
+102.         have_tty = not self.stream.closed and self.stream.isatty()
+103.         need_conversion = conversion_supported and not system_has_native_ansi
+104. 
+105.         # should we strip ANSI sequences from our output?
+106.         if strip is None:
+107.             strip = need_conversion or not have_tty
+108.         self.strip = strip
+109. 
+110.         # should we should convert ANSI sequences into win32 calls?
+111.         if convert is None:
+112.             convert = need_conversion and have_tty
+113.         self.convert = convert
+114. 
+115.         # dict of ansi codes to win32 functions and parameters
+116.         self.win32_calls = self.get_win32_calls()
+117. 
+118.         # are we wrapping stderr?
+119.         self.on_stderr = self.wrapped is sys.stderr
+120. 
+121.     def should_wrap(self):
+122.         '''
+123.         True if this class is actually needed. If false, then the output
+124.         stream will not be affected, nor will win32 calls be issued, so
+125.         wrapping stdout is not actually required. This will generally be
+126.         False on non-Windows platforms, unless optional functionality like
+127.         autoreset has been requested using kwargs to init()
+128.         '''
+129.         return self.convert or self.strip or self.autoreset
+130. 
+131.     def get_win32_calls(self):
+132.         if self.convert and winterm:
+133.             return {
+134.                 AnsiStyle.RESET_ALL: (winterm.reset_all, ),
+135.                 AnsiStyle.BRIGHT: (winterm.style, WinStyle.BRIGHT),
+136.                 AnsiStyle.DIM: (winterm.style, WinStyle.NORMAL),
+137.                 AnsiStyle.UNDERLINE: (winterm.underline, True),
+138.                 AnsiStyle.NORMAL: (winterm.style, WinStyle.NORMAL),
+139.                 AnsiStyle.UNDERLINE_OFF: (winterm.underline, False),
+140.                 AnsiFore.BLACK: (winterm.fore, WinColor.BLACK),
+141.                 AnsiFore.RED: (winterm.fore, WinColor.RED),
+142.                 AnsiFore.GREEN: (winterm.fore, WinColor.GREEN),
+143.                 AnsiFore.YELLOW: (winterm.fore, WinColor.YELLOW),
+144.                 AnsiFore.BLUE: (winterm.fore, WinColor.BLUE),
+145.                 AnsiFore.MAGENTA: (winterm.fore, WinColor.MAGENTA),
+146.                 AnsiFore.CYAN: (winterm.fore, WinColor.CYAN),
+147.                 AnsiFore.WHITE: (winterm.fore, WinColor.GREY),
+148.                 AnsiFore.RESET: (winterm.fore, ),
+149.                 AnsiFore.LIGHTBLACK_EX: (winterm.fore, WinColor.BLACK, True),
+150.                 AnsiFore.LIGHTRED_EX: (winterm.fore, WinColor.RED, True),
+151.                 AnsiFore.LIGHTGREEN_EX: (winterm.fore, WinColor.GREEN, True),
+152.                 AnsiFore.LIGHTYELLOW_EX: (winterm.fore, WinColor.YELLOW, True),
+153.                 AnsiFore.LIGHTBLUE_EX: (winterm.fore, WinColor.BLUE, True),
+154.                 AnsiFore.LIGHTMAGENTA_EX: (winterm.fore, WinColor.MAGENTA, True),
+155.                 AnsiFore.LIGHTCYAN_EX: (winterm.fore, WinColor.CYAN, True),
+156.                 AnsiFore.LIGHTWHITE_EX: (winterm.fore, WinColor.GREY, True),
+157.                 AnsiBack.BLACK: (winterm.back, WinColor.BLACK),
+158.                 AnsiBack.RED: (winterm.back, WinColor.RED),
+159.                 AnsiBack.GREEN: (winterm.back, WinColor.GREEN),
+160.                 AnsiBack.YELLOW: (winterm.back, WinColor.YELLOW),
+161.                 AnsiBack.BLUE: (winterm.back, WinColor.BLUE),
+162.                 AnsiBack.MAGENTA: (winterm.back, WinColor.MAGENTA),
+163.                 AnsiBack.CYAN: (winterm.back, WinColor.CYAN),
+164.                 AnsiBack.WHITE: (winterm.back, WinColor.GREY),
+165.                 AnsiBack.RESET: (winterm.back, ),
+166.                 AnsiBack.LIGHTBLACK_EX: (winterm.back, WinColor.BLACK, True),
+167.                 AnsiBack.LIGHTRED_EX: (winterm.back, WinColor.RED, True),
+168.                 AnsiBack.LIGHTGREEN_EX: (winterm.back, WinColor.GREEN, True),
+169.                 AnsiBack.LIGHTYELLOW_EX: (winterm.back, WinColor.YELLOW, True),
+170.                 AnsiBack.LIGHTBLUE_EX: (winterm.back, WinColor.BLUE, True),
+171.                 AnsiBack.LIGHTMAGENTA_EX: (winterm.back, WinColor.MAGENTA, True),
+172.                 AnsiBack.LIGHTCYAN_EX: (winterm.back, WinColor.CYAN, True),
+173.                 AnsiBack.LIGHTWHITE_EX: (winterm.back, WinColor.GREY, True),
+174.             }
+175.         return dict()
+176. 
+177.     def write(self, text):
+178.         if self.strip or self.convert:
+179.             self.write_and_convert(text)
+180.         else:
+181.             self.wrapped.write(text)
+182.             self.wrapped.flush()
+183.         if self.autoreset:
+184.             self.reset_all()
+185. 
+186. 
+187.     def reset_all(self):
+188.         if self.convert:
+189.             self.call_win32('m', (0,))
+190.         elif not self.strip and not self.stream.closed:
+191.             self.wrapped.write(Style.RESET_ALL)
+192. 
+193. 
+194.     def write_and_convert(self, text):
+195.         '''
+196.         Write the given text to our wrapped stream, stripping any ANSI
+197.         sequences from the text, and optionally converting them into win32
+198.         calls.
+199.         '''
+200.         cursor = 0
+201.         text = self.convert_osc(text)
+202.         for match in self.ANSI_CSI_RE.finditer(text):
+203.             start, end = match.span()
+204.             self.write_plain_text(text, cursor, start)
+205.             self.convert_ansi(*match.groups())
+206.             cursor = end
+207.         self.write_plain_text(text, cursor, len(text))
+208. 
+209. 
+210.     def write_plain_text(self, text, start, end):
+211.         if start < end:
+212.             self.wrapped.write(text[start:end])
+213.             self.wrapped.flush()
+214. 
+215. 
+216.     def convert_ansi(self, paramstring, command):
+217.         if self.convert:
+218.             params = self.extract_params(command, paramstring)
+219.             self.call_win32(command, params)
+220. 
+221. 
+222.     def extract_params(self, command, paramstring):
+223.         if command in 'Hf':
+224.             params = tuple(int(p) if len(p) != 0 else 1 for p in paramstring.split(';'))
+225.             while len(params) < 2:
+226.                 # defaults:
+227.                 params = params + (1,)
+228.         else:
+229.             params = tuple(int(p) for p in paramstring.split(';') if len(p) != 0)
+230.             if len(params) == 0:
+231.                 # defaults:
+232.                 if command in 'JKm':
+233.                     params = (0,)
+234.                 elif command in 'ABCD':
+235.                     params = (1,)
+236. 
+237.         return params
+238. 
+239. 
+240.     def call_win32(self, command, params):
+241.         if command == 'm':
+242.             self._handle_sgr(params)
+243.         elif command in 'J':
+244.             self._handle_erase_screen(params)
+245.         elif command in 'K':
+246.             self._handle_erase_line(params)
+247.         elif command in 'Hf':
+248.             self._handle_cursor_position(params)
+249.         elif command in 'ABCD':
+250.             self._handle_cursor_move(command, params)
+251.         elif command == 's':
+252.             self._handle_save_attrs()
+253.         elif command == 'u':
+254.             self._handle_restore_attrs()
+255. 
+256.     def _handle_sgr(self, params):
+257.         """Handle Select Graphic Rendition (SGR) commands."""
+258.         for param in params:
+259.             if param in self.win32_calls:
+260.                 func_args = self.win32_calls[param]
+261.                 func = func_args[0]
+262.                 args = func_args[1:]
+263.                 kwargs = dict(on_stderr=self.on_stderr)
+264.                 func(*args, **kwargs)
+265. 
+266.     def _handle_erase_screen(self, params):
+267.         winterm.erase_screen(params[0], on_stderr=self.on_stderr)
+268. 
+269.     def _handle_erase_line(self, params):
+270.         winterm.erase_line(params[0], on_stderr=self.on_stderr)
+271. 
+272.     def _handle_cursor_position(self, params):
+273.         """Handle absolute cursor positioning (CSI H/f)."""
+274.         winterm.set_cursor_position(params, on_stderr=self.on_stderr)
+275. 
+276.     def _handle_cursor_move(self, command, params):
+277.         """Handle relative cursor movement (CSI A/B/C/D)."""
+278.         n = params[0]
+279.         # A - up, B - down, C - forward, D - back
+280.         x, y = {'A': (0, -n), 'B': (0, n), 'C': (n, 0), 'D': (-n, 0)}[command]
+281.         winterm.cursor_adjust(x, y, on_stderr=self.on_stderr)
+282. 
+283.     def _handle_save_attrs(self):
+284.         """Handle CSI s - save cursor position and attributes."""
+285.         winterm.save_attrs(on_stderr=self.on_stderr)
+286. 
+287.     def _handle_restore_attrs(self):
+288.         """Handle CSI u - restore cursor position and attributes."""
+289.         winterm.restore_attrs(on_stderr=self.on_stderr)
+290. 
+291. 
+292.     def convert_osc(self, text):
+293.         for match in self.ANSI_OSC_RE.finditer(text):
+294.             start, end = match.span()
+295.             text = text[:start] + text[end:]
+296.             paramstring, command = match.groups()
+297.             if command == BEL:
+298.                 if paramstring.count(";") == 1:
+299.                     params = paramstring.split(";")
+300.                     # 0 - change title and icon (we will only change title)
+301.                     # 1 - change icon (we don't support this)
+302.                     # 2 - change title
+303.                     if params[0] in '02':
+304.                         winterm.set_title(params[1])
+305.         return text
+306. 
+307. 
+308.     def flush(self):
+309.         self.wrapped.flush()
+310.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### 💬 Copilot
+
+Found the bug. In `reset_all()`, line 64 sets `self._style = WinStyle.NORMAL` (always dim) instead of `self._style = self._default_style`. This means any subsequent call that uses `get_attrs()` will use `NORMAL` style instead of the user's original default (which might be `BRIGHT`).
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo/colorama/winterm.py.**
+
+/tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo/colorama/winterm.py
+
+```
+File /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo/colorama/winterm.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `bash`
+
+**Run the specific test**
+
+$ docker exec bugbash-f8257e17 bash -c "cd /repo && python3 -m pytest colorama/tests/winterm_test.py::WinTermTest::testResetAll -xvs" 2>&1
+
+<details>
+<summary>9 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+colorama/tests/winterm_test.py::WinTermTest::testResetAll PASSED
+
+============================== 1 passed in 0.14s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `bash`
+
+**Run all tests**
+
+$ docker exec bugbash-f8257e17 bash -c "cd /repo && python3 -m pytest colorama/tests/ -x --tb=short -q" 2>&1
+
+```
+..........................ssssssssss........sss....s                     [100%]
+38 passed, 14 skipped in 0.17s
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### 💬 Copilot
+
+All tests pass. Here's the fix:
+
+**Root cause**: In `WinTerm.reset_all()`, `self._style` was hardcoded to `WinStyle.NORMAL` (0x00, dim) instead of `self._default_style`. If the user's console default was `BRIGHT`, after any reset the tracked internal style state would be wrong — causing subsequent calls to `get_attrs()` to produce dim attributes that would override the user's bright default.
+
+**Fix**: Changed `self._style = WinStyle.NORMAL` → `self._style = self._default_style` so the reset properly restores the original console style.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

@@ -61,7 +61,7 @@ class WinTerm:
     def reset_all(self, on_stderr=None):
         self._fore = self._default_fore
         self._back = self._default_back
-        self._style = WinStyle.NORMAL
+        self._style = self._default_style
         self._underline = self._default_underline
         self._light = 0
         self.set_console(attrs=self._default, on_stderr=on_stderr)
