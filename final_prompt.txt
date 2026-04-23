@@ -1,0 +1,55 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: tartley/colorama
+- Local repo: /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo  (read & edit files here)
+- Docker container: bugbash-f8257e17  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Console loses bright/bold text after reset on Windows
+
+Hi, I'm running a Windows console app that uses colorama to manage colored output. My terminal is configured to show bright (bold) text by default — it's been that way for years and it looked great.
+
+After updating to the latest version of colorama, I noticed something weird. Whenever my app does a full color reset (like when printing a reset sequence after colored output, or when autoreset is enabled), all my text goes dim. It's like the default brightness of my console is being thrown away and replaced with some kind of plain/flat look.
+
+Before the update, a reset would bring everything back to exactly how my console looked originally — bright default text on a dark background. Now after any reset, the text appears dimmer than it should be. My default console style just gets swallowed up.
+
+This is really noticeable in my logging output where I color error messages red and then reset. The subsequent normal log lines are supposed to be bright (that's my terminal's default), but now they come out looking washed out.
+
+I tried messing with my terminal settings and even tried a different terminal emulator, but the behavior is the same. I'm guessing maybe something changed in how colorama restores the original console state? Or maybe there's some kind of Python version incompatibility? I'm on Python 3.10, Windows 10.
+
+Steps to roughly reproduce:
+1. Configure your Windows console to use bright/bold text as the default style
+2. Use colorama with autoreset=True or manually send reset sequences
+3. Observe that text after the reset is no longer bright — it's dim/normal instead of matching the original console defaults
+
+This is breaking the look of all my CLI tools that depend on colorama. Would appreciate any guidance on whether this is intentional or a bug.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-f8257e17 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-f8257e17 bash -c "cd /repo && python3 -m pytest colorama/tests/winterm_test.py::WinTermTest::testResetAll -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-f8257e17 bash -c "cd /repo && python3 -m pytest colorama/tests/winterm_test.py::WinTermTest::testResetAll -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__colorama__underline-style-support__logic-algorithm__c0ef0066_claude-sonnet-4.6_rdpm7zj3/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
